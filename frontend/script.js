@@ -1,6 +1,7 @@
 
 let editingTaskId = null;
 
+
 // Get dashboard details
 function getDashboard() {
 
@@ -38,7 +39,9 @@ function showTaskForm() {
 
 // Hide task form
 function hideTaskForm() {
+
     document.getElementById("taskForm").style.display = "none";
+
 }
 
 
@@ -87,6 +90,7 @@ function addTask() {
         hideTaskForm();
         loadTasks();
         getDashboard();
+        loadCalendar();
 
     });
 }
@@ -183,6 +187,7 @@ function deleteTask(id) {
 
             loadTasks();
             getDashboard();
+            loadCalendar();
 
         });
 
@@ -190,6 +195,169 @@ function deleteTask(id) {
 }
 
 
+// Calendar View
+
+let currentMonth = new Date().getMonth();
+let currentYear = new Date().getFullYear();
+
+
+// Load Calendar
+function loadCalendar() {
+
+    let monthNames = [
+        "January", "February", "March", "April",
+        "May", "June", "July", "August",
+        "September", "October", "November", "December"
+    ];
+
+    document.getElementById("monthYear").innerText =
+        monthNames[currentMonth] + " " + currentYear;
+
+    fetch("http://localhost:8080/api/tasks/calendar/month/"
+        + currentYear + "/" + (currentMonth + 1))
+
+    .then(response => response.json())
+
+    .then(tasks => {
+
+        let calendar = document.getElementById("calendarDates");
+
+        calendar.innerHTML = "";
+
+        // Get first day and total days
+        let firstDay = new Date(currentYear, currentMonth, 1).getDay();
+
+        let totalDays = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+        // Adjust calendar to start from Monday
+        if (firstDay === 0) {
+            firstDay = 6;
+        } else {
+            firstDay = firstDay - 1;
+        }
+
+        // Add empty spaces
+        for (let i = 0; i < firstDay; i++) {
+            calendar.innerHTML += "<div></div>";
+        }
+
+        // Display dates
+        for (let day = 1; day <= totalDays; day++) {
+
+            let date = currentYear + "-";
+
+            if (currentMonth + 1 < 10) {
+                date += "0";
+            }
+
+            date += (currentMonth + 1) + "-";
+
+            if (day < 10) {
+                date += "0";
+            }
+
+            date += day;
+
+            let hasTask = false;
+
+            // Check whether date has tasks
+            for (let i = 0; i < tasks.length; i++) {
+
+                if (tasks[i].dueDate === date) {
+                    hasTask = true;
+                }
+
+            }
+
+            if (hasTask) {
+
+                calendar.innerHTML +=
+                    '<button class="calendar-date has-task" onclick="showCalendarTasks(\'' + date + '\')">'
+                    + day + ' •</button>';
+
+            } else {
+
+                calendar.innerHTML +=
+                    '<button class="calendar-date" onclick="showCalendarTasks(\'' + date + '\')">'
+                    + day + '</button>';
+
+            }
+
+        }
+
+    });
+
+}
+
+
+// Previous Month
+function previousMonth() {
+
+    currentMonth--;
+
+    if (currentMonth < 0) {
+        currentMonth = 11;
+        currentYear--;
+    }
+
+    loadCalendar();
+
+}
+
+
+// Next Month
+function nextMonth() {
+
+    currentMonth++;
+
+    if (currentMonth > 11) {
+        currentMonth = 0;
+        currentYear++;
+    }
+
+    loadCalendar();
+
+}
+
+
+// Show Tasks for Selected Date
+function showCalendarTasks(date) {
+
+    fetch("http://localhost:8080/api/tasks/calendar/date/" + date)
+
+    .then(response => response.json())
+
+    .then(tasks => {
+
+        let result = "<h3>Tasks for " + date + "</h3>";
+
+        if (tasks.length === 0) {
+
+            result += "<p>No tasks scheduled for this day.</p>";
+
+        } else {
+
+            for (let i = 0; i < tasks.length; i++) {
+
+                result += "<div>";
+                result += "<h3>" + tasks[i].title + "</h3>";
+                result += "<p>" + tasks[i].description + "</p>";
+                result += "<p>Status: " + tasks[i].status + "</p>";
+                result += "<p>Priority: " + tasks[i].priority + "</p>";
+                result += "</div><hr>";
+
+            }
+
+        }
+
+        document.getElementById("calendarTasks").innerHTML = result;
+
+    });
+
+}
+
+
 // Load data when page opens
 getDashboard();
 loadTasks();
+loadCalendar();

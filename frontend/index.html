@@ -134,11 +134,38 @@
             </div>
 
             <!-- Calendar Section -->
-            <div class="section" id="calendar">
-                <h2>Calendar View</h2>
-                <input type="month" id="calendarMonth">
-                <div id="calendarTasks"></div>
-            </div>
+<div class="section" id="calendar">
+
+    <h2>Calendar View</h2>
+
+    <div class="calendar-header">
+
+        <button onclick="previousMonth()">Previous</button>
+
+        <h3 id="monthYear"></h3>
+
+        <button onclick="nextMonth()">Next</button>
+
+    </div>
+
+    <div class="calendar-days">
+        <div>Mon</div>
+        <div>Tue</div>
+        <div>Wed</div>
+        <div>Thu</div>
+        <div>Fri</div>
+        <div>Sat</div>
+        <div>Sun</div>
+    </div>
+
+    <div id="calendarDates" class="calendar-dates"></div>
+
+    <div id="calendarTasks">
+        <h3>Tasks for selected date</h3>
+        <p>Select a date to view tasks.</p>
+    </div>
+
+</div>
 
             <!-- Analysis Section -->
             <div class="section" id="analysis">
