@@ -1,0 +1,166 @@
+
+body {
+    font-family: Arial;
+    margin: 0;
+    background-color: white;
+}
+
+/* Main layout */
+.main {
+    display: flex;
+}
+
+/* Sidebar */
+.sidebar {
+    background-color: #F6A40D;
+    width: 200px;
+    height: 100vh;
+    padding: 20px;
+}
+
+.sidebar h2 {
+    color: white;
+    margin-bottom: 40px;
+}
+
+.sidebar a {
+    display: block;
+    text-decoration: none;
+    color: black;
+    padding: 12px;
+    margin-bottom: 10px;
+}
+
+.sidebar a:hover {
+    background-color: white;
+}
+
+.sidebar button {
+    background-color: white;
+    border: none;
+    padding: 10px;
+    margin-top: 40px;
+    cursor: pointer;
+}
+
+/* Main content */
+.content {
+    padding: 25px;
+    width: 100%;
+}
+
+.content h1 {
+    margin-bottom: 25px;
+}
+
+/* Dashboard */
+.dashboard {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.card {
+    background-color: white;
+    border: 1px solid #dddddd;
+    padding: 15px;
+    margin: 10px;
+    width: 150px;
+}
+
+.card h3 {
+    font-size: 15px;
+}
+
+.card p {
+    color: #F6A40D;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+/* Sections */
+.section {
+    background-color: white;
+    border: 1px solid #dddddd;
+    padding: 20px;
+    margin-top: 25px;
+}
+
+.section button {
+    background-color: #F6A40D;
+    border: none;
+    padding: 10px;
+    cursor: pointer;
+}
+
+/* Kanban */
+.kanban {
+    display: flex;
+}
+
+.kanban-card {
+    background-color: white;
+    border: 1px solid #dddddd;
+    padding: 15px;
+    margin: 10px;
+    width: 30%;
+    min-height: 120px;
+}
+
+.kanban-card h3 {
+    font-size: 16px;
+}
+
+/* Signup and Login */
+.signup-box {
+    width: 350px;
+    margin: 80px auto;
+    padding: 25px;
+    border: 1px solid #dddddd;
+    text-align: center;
+}
+
+.signup-box h2 {
+    color: #F6A40D;
+}
+
+.signup-box label {
+    display: block;
+    text-align: left;
+    margin-top: 15px;
+}
+
+.signup-box input {
+    width: 95%;
+    padding: 10px;
+    margin-top: 5px;
+    border: 1px solid #cccccc;
+}
+
+.signup-box button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 20px;
+    background-color: #F6A40D;
+    border: none;
+    cursor: pointer;
+}
+
+.signup-box a {
+    color: #F6A40D;
+    text-decoration: none;
+}
+
+#taskForm {
+    margin-top: 20px;
+    padding: 20px;
+    border: 1px solid #dddddd;
+    width: 300px;
+}
+
+#taskForm input,
+#taskForm select {
+    padding: 8px;
+    width: 95%;
+    margin-top: 5px;
+}
+

@@ -1,0 +1,155 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>To-Do Management</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="main">
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <h2>My Tasks</h2>
+
+            <a href="#dashboard">Dashboard</a>
+            <a href="#tasks">Tasks</a>
+            <a href="#kanban">Kanban</a>
+            <a href="#calendar">Calendar</a>
+            <a href="#analysis">Analysis</a>
+
+            <button>Logout</button>
+        </div>
+
+        <!-- Main Content -->
+        <div class="content">
+
+            <h1>Dashboard</h1>
+
+            <!-- Dashboard Cards -->
+            <div class="dashboard" id="dashboard">
+
+                <div class="card">
+                    <h3>Total Tasks</h3>
+                    <p id="totalTasks">0</p>
+                </div>
+
+                <div class="card">
+                    <h3>Pending</h3>
+                    <p id="pendingTasks">0</p>
+                </div>
+
+                <div class="card">
+                    <h3>In Progress</h3>
+                    <p id="inProgressTasks">0</p>
+                </div>
+
+                <div class="card">
+                    <h3>Completed</h3>
+                    <p id="completedTasks">0</p>
+                </div>
+
+                <div class="card">
+                    <h3>Overdue</h3>
+                    <p id="overdueTasks">0</p>
+                </div>
+
+            </div>
+
+            <!-- Tasks Section -->
+            
+<div class="section" id="tasks">
+
+    <h2>My Tasks</h2>
+
+    <button onclick="showTaskForm()">Add New Task</button>
+
+    <div id="taskForm" style="display: none;">
+
+        <h3 id="formTitle">Add Task</h3>
+
+        <label>Title</label>
+        <input type="text" id="title" placeholder="Enter task title">
+
+        <br><br>
+
+        <label>Description</label>
+        <input type="text" id="description" placeholder="Enter description">
+
+        <br><br>
+
+        <label>Status</label>
+        <select id="status">
+            <option>Pending</option>
+            <option>In Progress</option>
+            <option>Completed</option>
+        </select>
+
+        <br><br>
+
+        <label>Priority</label>
+        <select id="priority">
+            <option>High</option>
+            <option>Medium</option>
+            <option>Low</option>
+        </select>
+
+        <br><br>
+
+        <label>Due Date</label>
+        <input type="date" id="dueDate">
+
+        <br><br>
+<button onclick="addTask()" id="saveButton">Save Task</button>
+        <button onclick="hideTaskForm()">Cancel</button>
+
+    </div>
+
+    <div id="taskList"></div>
+
+</div>
+
+
+            <!-- Kanban Section -->
+            <div class="section" id="kanban">
+                <h2>Kanban Board</h2>
+
+                <div class="kanban">
+                    <div class="kanban-card">
+                        <h3>Pending</h3>
+                        <div id="pendingList"></div>
+                    </div>
+
+                    <div class="kanban-card">
+                        <h3>In Progress</h3>
+                        <div id="progressList"></div>
+                    </div>
+
+                    <div class="kanban-card">
+                        <h3>Completed</h3>
+                        <div id="completedList"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calendar Section -->
+            <div class="section" id="calendar">
+                <h2>Calendar View</h2>
+                <input type="month" id="calendarMonth">
+                <div id="calendarTasks"></div>
+            </div>
+
+            <!-- Analysis Section -->
+            <div class="section" id="analysis">
+                <h2>Task Analysis</h2>
+                <p>View your task progress here.</p>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
