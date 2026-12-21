@@ -7,176 +7,239 @@
 </head>
 <body>
 
-    <div class="main">
+<div class="main">
 
-        <!-- Sidebar -->
-        <div class="sidebar">
-            <h2>My Tasks</h2>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>My Tasks</h2>
 
-            <a href="#dashboard">Dashboard</a>
-            <a href="#tasks">Tasks</a>
-            <a href="#kanban">Kanban</a>
-            <a href="#calendar">Calendar</a>
-            <a href="#analysis">Analysis</a>
+        <a href="#dashboard">Dashboard</a>
+        <a href="#tasks">My Tasks</a>
+        <a href="#kanban">Kanban Board</a>
+        <a href="#calendar">Calendar</a>
+        <a href="#analysis">Analysis</a>
 
-            <button>Logout</button>
-        </div>
+        <button onclick="logout()">Logout</button>
+    </div>
 
-        <!-- Main Content -->
-        <div class="content">
+    <!-- Main Content -->
+    <div class="content">
 
+        <!-- Topbar -->
+        <div class="topbar">
             <h1>Dashboard</h1>
 
-            <!-- Dashboard Cards -->
-            <div class="dashboard" id="dashboard">
+            <div class="notification-container">
 
-                <div class="card">
-                    <h3>Total Tasks</h3>
-                    <p id="totalTasks">0</p>
-                </div>
+                <button class="notification-bell" onclick="toggleNotifications()">
+                    🔔
+                    <span id="notificationCount">0</span>
+                </button>
 
-                <div class="card">
-                    <h3>Pending</h3>
-                    <p id="pendingTasks">0</p>
-                </div>
+                <div id="notificationPanel" class="notification-panel">
 
-                <div class="card">
-                    <h3>In Progress</h3>
-                    <p id="inProgressTasks">0</p>
-                </div>
-
-                <div class="card">
-                    <h3>Completed</h3>
-                    <p id="completedTasks">0</p>
-                </div>
-
-                <div class="card">
-                    <h3>Overdue</h3>
-                    <p id="overdueTasks">0</p>
-                </div>
-
-            </div>
-
-            <!-- Tasks Section -->
-            
-<div class="section" id="tasks">
-
-    <h2>My Tasks</h2>
-
-    <button onclick="showTaskForm()">Add New Task</button>
-
-    <div id="taskForm" style="display: none;">
-
-        <h3 id="formTitle">Add Task</h3>
-
-        <label>Title</label>
-        <input type="text" id="title" placeholder="Enter task title">
-
-        <br><br>
-
-        <label>Description</label>
-        <input type="text" id="description" placeholder="Enter description">
-
-        <br><br>
-
-        <label>Status</label>
-        <select id="status">
-            <option>Pending</option>
-            <option>In Progress</option>
-            <option>Completed</option>
-        </select>
-
-        <br><br>
-
-        <label>Priority</label>
-        <select id="priority">
-            <option>High</option>
-            <option>Medium</option>
-            <option>Low</option>
-        </select>
-
-        <br><br>
-
-        <label>Due Date</label>
-        <input type="date" id="dueDate">
-
-        <br><br>
-<button onclick="addTask()" id="saveButton">Save Task</button>
-        <button onclick="hideTaskForm()">Cancel</button>
-
-    </div>
-
-    <div id="taskList"></div>
-
-</div>
-
-
-            <!-- Kanban Section -->
-            <div class="section" id="kanban">
-                <h2>Kanban Board</h2>
-
-                <div class="kanban">
-                    <div class="kanban-card">
-                        <h3>Pending</h3>
-                        <div id="pendingList"></div>
+                    <div class="notification-header">
+                        <h3>Notifications</h3>
+                        <button onclick="loadNotifications()">Refresh</button>
                     </div>
 
-                    <div class="kanban-card">
-                        <h3>In Progress</h3>
-                        <div id="progressList"></div>
+                    <div class="notification-section">
+                        <h4>Today's Tasks</h4>
+                        <div id="todayNotifications">Loading...</div>
                     </div>
 
-                    <div class="kanban-card">
-                        <h3>Completed</h3>
-                        <div id="completedList"></div>
+                    <div class="notification-section">
+                        <h4>Upcoming This Week</h4>
+                        <div id="weeklyNotifications">Loading...</div>
                     </div>
+
+                    <div class="notification-section">
+                        <h4>Upcoming This Month</h4>
+                        <div id="monthlyNotifications">Loading...</div>
+                    </div>
+
+                    <div class="notification-section">
+                        <h4>Overdue Tasks</h4>
+                        <div id="overdueNotifications">Loading...</div>
+                    </div>
+
                 </div>
             </div>
+        </div>
 
-            <!-- Calendar Section -->
-<div class="section" id="calendar">
+        <!-- Dashboard -->
+        <div class="dashboard" id="dashboard">
 
-    <h2>Calendar View</h2>
+            <div class="card">
+                <h3>Total Tasks</h3>
+                <p id="totalTasks">0</p>
+            </div>
 
-    <div class="calendar-header">
+            <div class="card">
+                <h3>Pending</h3>
+                <p id="pendingTasks">0</p>
+            </div>
 
-        <button onclick="previousMonth()">Previous</button>
+            <div class="card">
+                <h3>In Progress</h3>
+                <p id="inProgressTasks">0</p>
+            </div>
 
-        <h3 id="monthYear"></h3>
+            <div class="card">
+                <h3>Completed</h3>
+                <p id="completedTasks">0</p>
+            </div>
 
-        <button onclick="nextMonth()">Next</button>
-
-    </div>
-
-    <div class="calendar-days">
-        <div>Mon</div>
-        <div>Tue</div>
-        <div>Wed</div>
-        <div>Thu</div>
-        <div>Fri</div>
-        <div>Sat</div>
-        <div>Sun</div>
-    </div>
-
-    <div id="calendarDates" class="calendar-dates"></div>
-
-    <div id="calendarTasks">
-        <h3>Tasks for selected date</h3>
-        <p>Select a date to view tasks.</p>
-    </div>
-
-</div>
-
-            <!-- Analysis Section -->
-            <div class="section" id="analysis">
-                <h2>Task Analysis</h2>
-                <p>View your task progress here.</p>
+            <div class="card">
+                <h3>Overdue</h3>
+                <p id="overdueTasks">0</p>
             </div>
 
         </div>
-    </div>
 
-    <script src="script.js"></script>
+        <!-- My Tasks -->
+        <div class="section" id="tasks">
+
+            <div class="section-heading">
+                <div>
+                    <h2>My Tasks</h2>
+                    <p>Manage and organise your daily activities.</p>
+                </div>
+
+                <button onclick="showTaskForm()">+ Add New Task</button>
+            </div>
+
+            <!-- Task Form -->
+            <div id="taskForm" style="display: none;">
+
+                <h3 id="formTitle">Add Task</h3>
+
+                <label>Title</label>
+                <input type="text" id="title" placeholder="Enter task title">
+
+                <label>Description</label>
+                <input type="text" id="description" placeholder="Enter description">
+
+                <label>Status</label>
+                <select id="status">
+                    <option>Pending</option>
+                    <option>In Progress</option>
+                    <option>Completed</option>
+                </select>
+
+                <label>Priority</label>
+                <select id="priority">
+                    <option>High</option>
+                    <option>Medium</option>
+                    <option>Low</option>
+                </select>
+
+                <label>Due Date</label>
+                <input type="date" id="dueDate">
+
+                <div class="form-buttons">
+                    <button onclick="addTask()" id="saveButton">Save Task</button>
+                    <button onclick="hideTaskForm()">Cancel</button>
+                </div>
+
+            </div>
+
+            <!-- Task Cards -->
+            <div id="taskList" class="task-list"></div>
+
+        </div>
+
+        <!-- Kanban Board -->
+        <div class="section" id="kanban">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Kanban Board</h2>
+                    <p>Track your tasks based on their progress.</p>
+                </div>
+            </div>
+
+            <div class="kanban">
+
+                <div class="kanban-card pending-column">
+                    <h3>Pending</h3>
+                    <div id="pendingList"></div>
+                </div>
+
+                <div class="kanban-card progress-column">
+                    <h3>In Progress</h3>
+                    <div id="progressList"></div>
+                </div>
+
+                <div class="kanban-card completed-column">
+                    <h3>Completed</h3>
+                    <div id="completedList"></div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Calendar -->
+        <div class="section" id="calendar">
+
+            <h2>Calendar View</h2>
+
+            <div class="calendar-header">
+
+                <button onclick="previousMonth()">Previous</button>
+
+                <h3 id="monthYear"></h3>
+
+                <button onclick="nextMonth()">Next</button>
+
+            </div>
+
+            <div class="calendar-days">
+                <div>Mon</div>
+                <div>Tue</div>
+                <div>Wed</div>
+                <div>Thu</div>
+                <div>Fri</div>
+                <div>Sat</div>
+                <div>Sun</div>
+            </div>
+
+            <div id="calendarDates" class="calendar-dates"></div>
+
+            <div id="calendarTasks">
+                <h3>Tasks for selected date</h3>
+                <p>Select a date to view tasks.</p>
+            </div>
+
+        </div>
+
+        <!-- Analysis -->
+        <div class="section" id="analysis">
+
+            <h2>Productivity Analysis</h2>
+
+            <div class="analysis-container">
+
+                <div class="analysis-card">
+                    <h3>Weekly Analysis</h3>
+                    <canvas id="weeklyChart"></canvas>
+                </div>
+
+                <div class="analysis-card">
+                    <h3>Monthly Analysis</h3>
+                    <canvas id="monthlyChart"></canvas>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="script.js"></script>
 
 </body>
 </html>

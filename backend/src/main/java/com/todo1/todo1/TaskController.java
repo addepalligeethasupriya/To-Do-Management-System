@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import com.todo1.todo1.model.Task;
 import com.todo1.todo1.repository.TaskRepository;
+import com.todo1.todo1.service.TaskService;
 
 import java.util.List;
 import java.util.Map;
@@ -20,6 +21,9 @@ public class TaskController {
 
     @Autowired
     private TaskRepository taskRepository;
+
+    @Autowired
+    private TaskService taskService;
 
     // Add a new task
     @PostMapping
@@ -47,11 +51,22 @@ public class TaskController {
         Task oldTask = taskRepository.findById(id).orElse(null);
 
         if (oldTask != null) {
+
+            if (!"Completed".equalsIgnoreCase(oldTask.getStatus())
+                    && "Completed".equalsIgnoreCase(task.getStatus())) {
+
+                return taskService.completeTask(id);
+            }
+
             oldTask.setTitle(task.getTitle());
             oldTask.setDescription(task.getDescription());
             oldTask.setStatus(task.getStatus());
             oldTask.setPriority(task.getPriority());
             oldTask.setDueDate(task.getDueDate());
+
+            oldTask.setRecurrenceType(task.getRecurrenceType());
+            oldTask.setRecurrenceInterval(task.getRecurrenceInterval());
+            oldTask.setRecurrenceEndDate(task.getRecurrenceEndDate());
 
             return taskRepository.save(oldTask);
         }
@@ -66,7 +81,7 @@ public class TaskController {
         return "Task deleted successfully";
     }
 
-    // Get dashboard counts
+    // Dashboard counts
     @GetMapping("/dashboard")
     public Map<String, Long> getDashboard() {
 
@@ -126,7 +141,7 @@ public class TaskController {
         return result;
     }
 
-    // Sort tasks by priority: High, Medium, Low
+    // Sort tasks by priority
     @GetMapping("/priority")
     public List<Task> sortByPriority() {
 
@@ -173,23 +188,13 @@ public class TaskController {
         return tasks;
     }
 
-    // Get tasks for a particular date
+    // Calendar: Tasks by date
     @GetMapping("/calendar/date/{date}")
     public List<Task> getTasksByDate(@PathVariable LocalDate date) {
-
-        List<Task> tasks = taskRepository.findAll();
-        List<Task> result = new ArrayList<>();
-
-        for (Task task : tasks) {
-            if (date.equals(task.getDueDate())) {
-                result.add(task);
-            }
-        }
-
-        return result;
+        return taskRepository.findByDueDate(date);
     }
 
-    // Get tasks for a particular month
+    // Calendar: Tasks by month
     @GetMapping("/calendar/month/{year}/{month}")
     public List<Task> getTasksByMonth(
             @PathVariable int year,
@@ -209,5 +214,55 @@ public class TaskController {
         }
 
         return result;
+    }
+
+    // Notification: Today's pending and in-progress tasks
+    @GetMapping("/notifications/today")
+    public List<Task> getTodayNotifications() {
+
+        return taskRepository.findByDueDateAndStatusNotIgnoreCase(
+                LocalDate.now(),
+                "Completed"
+        );
+    }
+
+    // Notification: Upcoming weekly tasks
+    @GetMapping("/notifications/weekly")
+    public List<Task> getWeeklyNotifications() {
+
+        LocalDate today = LocalDate.now();
+
+        return taskRepository.findByDueDateBetweenAndStatusNotIgnoreCase(
+                today,
+                today.plusDays(6),
+                "Completed"
+        );
+    }
+
+    // Notification: Upcoming monthly tasks
+    @GetMapping("/notifications/monthly")
+    public List<Task> getMonthlyNotifications() {
+
+        LocalDate today = LocalDate.now();
+
+        LocalDate endOfMonth = today.withDayOfMonth(
+                today.lengthOfMonth()
+        );
+
+        return taskRepository.findByDueDateBetweenAndStatusNotIgnoreCase(
+                today,
+                endOfMonth,
+                "Completed"
+        );
+    }
+
+    // Notification: Overdue tasks
+    @GetMapping("/notifications/overdue")
+    public List<Task> getOverdueNotifications() {
+
+        return taskRepository.findByDueDateBeforeAndStatusNotIgnoreCase(
+                LocalDate.now(),
+                "Completed"
+        );
     }
 }

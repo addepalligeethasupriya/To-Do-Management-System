@@ -1,6 +1,9 @@
 
 let editingTaskId = null;
 
+let weeklyChartInstance = null;
+let monthlyChartInstance = null;
+
 
 // Get dashboard details
 function getDashboard() {
@@ -16,6 +19,146 @@ function getDashboard() {
         document.getElementById("overdueTasks").innerText = data.overdueTasks;
 
     });
+}
+
+
+// Show or hide notification panel
+function toggleNotifications() {
+
+    let panel = document.getElementById("notificationPanel");
+
+    if (panel.style.display === "block") {
+        panel.style.display = "none";
+    } else {
+        panel.style.display = "block";
+        loadNotifications();
+    }
+}
+
+
+// Load all notifications
+function loadNotifications() {
+
+    fetch("http://localhost:8080/api/tasks/notifications/today")
+    .then(response => response.json())
+    .then(tasks => {
+        displayNotifications("todayNotifications", tasks);
+    })
+    .catch(error => {
+        document.getElementById("todayNotifications").innerText =
+            "Unable to load notifications";
+    });
+
+
+    fetch("http://localhost:8080/api/tasks/notifications/weekly")
+    .then(response => response.json())
+    .then(tasks => {
+        displayNotifications("weeklyNotifications", tasks);
+    })
+    .catch(error => {
+        document.getElementById("weeklyNotifications").innerText =
+            "Unable to load notifications";
+    });
+
+
+    fetch("http://localhost:8080/api/tasks/notifications/monthly")
+    .then(response => response.json())
+    .then(tasks => {
+        displayNotifications("monthlyNotifications", tasks);
+    })
+    .catch(error => {
+        document.getElementById("monthlyNotifications").innerText =
+            "Unable to load notifications";
+    });
+
+
+    fetch("http://localhost:8080/api/tasks/notifications/overdue")
+    .then(response => response.json())
+    .then(tasks => {
+        displayNotifications("overdueNotifications", tasks);
+    })
+    .catch(error => {
+        document.getElementById("overdueNotifications").innerText =
+            "Unable to load notifications";
+    });
+
+}
+
+
+// Display notifications
+function displayNotifications(elementId, tasks) {
+
+    let container = document.getElementById(elementId);
+
+    container.innerHTML = "";
+
+    if (tasks.length === 0) {
+        container.innerHTML = "<p class='no-notification'>No tasks</p>";
+    } else {
+
+        tasks.forEach(task => {
+
+            let taskDetails = `
+                <div class="notification-item">
+                    <strong>${task.title}</strong>
+                    <p>Due: ${task.dueDate || "No date"}</p>
+                    <p>Status: ${task.status}</p>
+                </div>
+            `;
+
+            container.innerHTML += taskDetails;
+
+        });
+
+    }
+
+    updateNotificationCount();
+
+}
+
+
+// Update notification bell count
+function updateNotificationCount() {
+
+    Promise.all([
+
+        fetch("http://localhost:8080/api/tasks/notifications/today")
+            .then(response => response.json()),
+
+        fetch("http://localhost:8080/api/tasks/notifications/weekly")
+            .then(response => response.json()),
+
+        fetch("http://localhost:8080/api/tasks/notifications/monthly")
+            .then(response => response.json()),
+
+        fetch("http://localhost:8080/api/tasks/notifications/overdue")
+            .then(response => response.json())
+
+    ])
+    .then(results => {
+
+        let uniqueTasks = new Set();
+
+        results.forEach(tasks => {
+            tasks.forEach(task => {
+                uniqueTasks.add(task.id);
+            });
+        });
+
+        document.getElementById("notificationCount").innerText =
+            uniqueTasks.size;
+
+    })
+    .catch(error => {
+        console.log("Notification count error:", error);
+    });
+
+}
+
+
+// Logout
+function logout() {
+    window.location.href = "login.html";
 }
 
 
@@ -88,11 +231,22 @@ function addTask() {
         editingTaskId = null;
 
         hideTaskForm();
-        loadTasks();
-        getDashboard();
-        loadCalendar();
+        refreshAll();
 
     });
+
+}
+
+
+// Refresh all sections
+function refreshAll() {
+
+    loadTasks();
+    getDashboard();
+    loadCalendar();
+    loadNotifications();
+    loadAnalysis();
+
 }
 
 
@@ -143,6 +297,7 @@ function loadTasks() {
         });
 
     });
+
 }
 
 
@@ -167,6 +322,7 @@ function editTask(id) {
         document.getElementById("taskForm").style.display = "block";
 
     });
+
 }
 
 
@@ -185,18 +341,16 @@ function deleteTask(id) {
 
             alert(data);
 
-            loadTasks();
-            getDashboard();
-            loadCalendar();
+            refreshAll();
 
         });
 
     }
+
 }
 
 
 // Calendar View
-
 let currentMonth = new Date().getMonth();
 let currentYear = new Date().getFullYear();
 
@@ -224,7 +378,6 @@ function loadCalendar() {
 
         calendar.innerHTML = "";
 
-        // Get first day and total days
         let firstDay = new Date(currentYear, currentMonth, 1).getDay();
 
         let totalDays = new Date(currentYear, currentMonth + 1, 0).getDate();
@@ -260,7 +413,6 @@ function loadCalendar() {
 
             let hasTask = false;
 
-            // Check whether date has tasks
             for (let i = 0; i < tasks.length; i++) {
 
                 if (tasks[i].dueDate === date) {
@@ -324,9 +476,7 @@ function nextMonth() {
 function showCalendarTasks(date) {
 
     fetch("http://localhost:8080/api/tasks/calendar/date/" + date)
-
     .then(response => response.json())
-
     .then(tasks => {
 
         let result = "<h3>Tasks for " + date + "</h3>";
@@ -357,7 +507,113 @@ function showCalendarTasks(date) {
 }
 
 
+// Weekly and Monthly Pie Charts
+function loadAnalysis() {
+
+    fetch("http://localhost:8080/api/tasks")
+    .then(response => response.json())
+    .then(tasks => {
+
+        let today = new Date();
+
+        let monday = new Date(today);
+        monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
+        monday.setHours(0, 0, 0, 0);
+
+        let sunday = new Date(monday);
+        sunday.setDate(monday.getDate() + 6);
+        sunday.setHours(23, 59, 59, 999);
+
+        let weeklyTasks = tasks.filter(task => {
+
+            if (!task.dueDate) return false;
+
+            let date = new Date(task.dueDate + "T00:00:00");
+
+            return date >= monday && date <= sunday;
+
+        });
+
+        let monthlyTasks = tasks.filter(task => {
+
+            if (!task.dueDate) return false;
+
+            let date = new Date(task.dueDate + "T00:00:00");
+
+            return date.getMonth() === today.getMonth() &&
+                   date.getFullYear() === today.getFullYear();
+
+        });
+
+
+        function getCounts(list) {
+
+            return [
+                list.filter(t => t.status === "Pending").length,
+                list.filter(t => t.status === "In Progress").length,
+                list.filter(t => t.status === "Completed").length
+            ];
+
+        }
+
+
+        // Remove old charts before creating new ones
+        if (weeklyChartInstance !== null) {
+            weeklyChartInstance.destroy();
+        }
+
+        if (monthlyChartInstance !== null) {
+            monthlyChartInstance.destroy();
+        }
+
+
+        // Weekly Pie Chart
+        weeklyChartInstance = new Chart(
+            document.getElementById("weeklyChart"),
+            {
+                type: "pie",
+                data: {
+                    labels: ["Pending", "In Progress", "Completed"],
+                    datasets: [{
+                        data: getCounts(weeklyTasks),
+                        backgroundColor: [
+                            "#F6A40D",
+                            "#4285F4",
+                            "#28A745"
+                        ]
+                    }]
+                }
+            }
+        );
+
+
+        // Monthly Pie Chart
+        monthlyChartInstance = new Chart(
+            document.getElementById("monthlyChart"),
+            {
+                type: "pie",
+                data: {
+                    labels: ["Pending", "In Progress", "Completed"],
+                    datasets: [{
+                        data: getCounts(monthlyTasks),
+                        backgroundColor: [
+                            "#F6A40D",
+                            "#4285F4",
+                            "#28A745"
+                        ]
+                    }]
+                }
+            }
+        );
+
+    });
+
+}
+
+
 // Load data when page opens
 getDashboard();
 loadTasks();
 loadCalendar();
+loadNotifications();
+loadAnalysis();
