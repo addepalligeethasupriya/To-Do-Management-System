@@ -8,7 +8,7 @@ let monthlyChartInstance = null;
 // Get dashboard details
 function getDashboard() {
 
-    fetch("http://localhost:8080/api/tasks/dashboard")
+    fetch("https://to-do-management-system-58ai.onrender.com/api/tasks/dashboard")
     .then(response => response.json())
     .then(data => {
 
@@ -39,7 +39,7 @@ function toggleNotifications() {
 // Load all notifications
 function loadNotifications() {
 
-    fetch("http://localhost:8080/api/tasks/notifications/today")
+    fetch("https://to-do-management-system-58ai.onrender.com/api/tasks/notifications/today")
     .then(response => response.json())
     .then(tasks => {
         displayNotifications("todayNotifications", tasks);
@@ -50,7 +50,7 @@ function loadNotifications() {
     });
 
 
-    fetch("http://localhost:8080/api/tasks/notifications/weekly")
+    fetch("https://to-do-management-system-58ai.onrender.com/api/tasks/notifications/weekly")
     .then(response => response.json())
     .then(tasks => {
         displayNotifications("weeklyNotifications", tasks);
@@ -61,7 +61,7 @@ function loadNotifications() {
     });
 
 
-    fetch("http://localhost:8080/api/tasks/notifications/monthly")
+    fetch("https://to-do-management-system-58ai.onrender.com/api/tasks/notifications/monthly")
     .then(response => response.json())
     .then(tasks => {
         displayNotifications("monthlyNotifications", tasks);
@@ -72,7 +72,7 @@ function loadNotifications() {
     });
 
 
-    fetch("http://localhost:8080/api/tasks/notifications/overdue")
+    fetch("https://to-do-management-system-58ai.onrender.com/api/tasks/notifications/overdue")
     .then(response => response.json())
     .then(tasks => {
         displayNotifications("overdueNotifications", tasks);
@@ -122,16 +122,16 @@ function updateNotificationCount() {
 
     Promise.all([
 
-        fetch("http://localhost:8080/api/tasks/notifications/today")
+        fetch("https://to-do-management-system-58ai.onrender.com/api/tasks/notifications/today")
             .then(response => response.json()),
 
-        fetch("http://localhost:8080/api/tasks/notifications/weekly")
+        fetch("https://to-do-management-system-58ai.onrender.com/api/tasks/notifications/weekly")
             .then(response => response.json()),
 
-        fetch("http://localhost:8080/api/tasks/notifications/monthly")
+        fetch("https://to-do-management-system-58ai.onrender.com/api/tasks/notifications/monthly")
             .then(response => response.json()),
 
-        fetch("http://localhost:8080/api/tasks/notifications/overdue")
+        fetch("https://to-do-management-system-58ai.onrender.com/api/tasks/notifications/overdue")
             .then(response => response.json())
 
     ])
@@ -204,7 +204,7 @@ function addTask() {
         return;
     }
 
-    let url = "http://localhost:8080/api/tasks";
+    let url = "https://to-do-management-system-58ai.onrender.com/api/tasks";
     let method = "POST";
 
     if (editingTaskId !== null) {
@@ -253,7 +253,7 @@ function refreshAll() {
 // Display all tasks
 function loadTasks() {
 
-    fetch("http://localhost:8080/api/tasks")
+    fetch("https://to-do-management-system-58ai.onrender.com/api/tasks")
     .then(response => response.json())
     .then(tasks => {
 
@@ -304,7 +304,7 @@ function loadTasks() {
 // Edit task
 function editTask(id) {
 
-    fetch("http://localhost:8080/api/tasks/" + id)
+    fetch("https://to-do-management-system-58ai.onrender.com/api/tasks/" + id)
     .then(response => response.json())
     .then(task => {
 
@@ -333,7 +333,7 @@ function deleteTask(id) {
 
     if (choice) {
 
-        fetch("http://localhost:8080/api/tasks/" + id, {
+        fetch("https://to-do-management-system-58ai.onrender.com/api/tasks/" + id, {
             method: "DELETE"
         })
         .then(response => response.text())
@@ -367,7 +367,7 @@ function loadCalendar() {
     document.getElementById("monthYear").innerText =
         monthNames[currentMonth] + " " + currentYear;
 
-    fetch("http://localhost:8080/api/tasks/calendar/month/"
+    fetch("https://to-do-management-system-58ai.onrender.com/api/tasks/calendar/month/"
         + currentYear + "/" + (currentMonth + 1))
 
     .then(response => response.json())
@@ -475,7 +475,7 @@ function nextMonth() {
 // Show Tasks for Selected Date
 function showCalendarTasks(date) {
 
-    fetch("http://localhost:8080/api/tasks/calendar/date/" + date)
+    fetch("https://to-do-management-system-58ai.onrender.com/api/tasks/calendar/date/" + date)
     .then(response => response.json())
     .then(tasks => {
 
@@ -510,7 +510,7 @@ function showCalendarTasks(date) {
 // Weekly and Monthly Pie Charts
 function loadAnalysis() {
 
-    fetch("http://localhost:8080/api/tasks")
+    fetch("https://to-do-management-system-58ai.onrender.com/api/tasks")
     .then(response => response.json())
     .then(tasks => {
 
