@@ -9,21 +9,28 @@ import java.util.List;
 
 public interface TaskRepository extends JpaRepository<Task, Long> {
 
-    // Calendar: Tasks by date
-    List<Task> findByDueDate(LocalDate dueDate);
+    // Get all tasks of a user
+    List<Task> findByUserId(Long userId);
 
-    // Notifications: Today's tasks
-    List<Task> findByDueDateAndStatusNotIgnoreCase(
-            LocalDate dueDate, String status);
+    // Get a particular task belonging to a user
+    Task findByIdAndUserId(Long id, Long userId);
 
-    // Notifications: Weekly and monthly tasks
-    List<Task> findByDueDateBetween(
-            LocalDate startDate, LocalDate endDate);
+    // Calendar
+    List<Task> findByUserIdAndDueDate(Long userId, LocalDate dueDate);
 
-    List<Task> findByDueDateBetweenAndStatusNotIgnoreCase(
-            LocalDate startDate, LocalDate endDate, String status);
+    List<Task> findByUserIdAndDueDateBetween(
+            Long userId, LocalDate startDate, LocalDate endDate);
 
-    // Notifications: Overdue tasks
-    List<Task> findByDueDateBeforeAndStatusNotIgnoreCase(
-            LocalDate date, String status);
+    // Today's notifications
+    List<Task> findByUserIdAndDueDateAndStatusNotIgnoreCase(
+            Long userId, LocalDate dueDate, String status);
+
+    // Weekly and monthly notifications
+    List<Task> findByUserIdAndDueDateBetweenAndStatusNotIgnoreCase(
+            Long userId, LocalDate startDate,
+            LocalDate endDate, String status);
+
+    // Overdue notifications
+    List<Task> findByUserIdAndDueDateBeforeAndStatusNotIgnoreCase(
+            Long userId, LocalDate date, String status);
 }

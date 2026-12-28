@@ -1,14 +1,57 @@
 
+const API_URL = "https://to-do-management-system-58ai.onrender.com";
+
 let editingTaskId = null;
 
 let weeklyChartInstance = null;
 let monthlyChartInstance = null;
 
+// Common API request function
+function apiFetch(url, options = {}) {
+    return fetch(url, {
+        ...options,
+        credentials: "include"
+    });
+}
+
+
+// Check logged-in user
+function checkLogin() {
+
+    apiFetch(API_URL + "/api/auth/current-user")
+    .then(response => response.json())
+    .then(user => {
+
+        if (!user || !user.id) {
+            window.location.href = "login.html";
+            return;
+        }
+
+        loadAppData();
+
+    })
+    .catch(error => {
+        console.log("Login check failed:", error);
+        alert("Unable to connect to server. Please try again.");
+    });
+
+}
+
+
+// Load application data
+function loadAppData() {
+    getDashboard();
+    loadTasks();
+    loadCalendar();
+    loadNotifications();
+    loadAnalysis();
+}
+
 
 // Get dashboard details
 function getDashboard() {
 
-    fetch("https://to-do-management-system-58ai.onrender.com/api/tasks/dashboard")
+    apiFetch(API_URL + "/api/tasks/dashboard")
     .then(response => response.json())
     .then(data => {
 
@@ -18,7 +61,9 @@ function getDashboard() {
         document.getElementById("completedTasks").innerText = data.completedTasks;
         document.getElementById("overdueTasks").innerText = data.overdueTasks;
 
-    });
+    })
+    .catch(error => console.log("Dashboard error:", error));
+
 }
 
 
@@ -39,7 +84,7 @@ function toggleNotifications() {
 // Load all notifications
 function loadNotifications() {
 
-    fetch("https://to-do-management-system-58ai.onrender.com/api/tasks/notifications/today")
+    apiFetch(API_URL + "/api/tasks/notifications/today")
     .then(response => response.json())
     .then(tasks => {
         displayNotifications("todayNotifications", tasks);
@@ -50,7 +95,7 @@ function loadNotifications() {
     });
 
 
-    fetch("https://to-do-management-system-58ai.onrender.com/api/tasks/notifications/weekly")
+    apiFetch(API_URL + "/api/tasks/notifications/weekly")
     .then(response => response.json())
     .then(tasks => {
         displayNotifications("weeklyNotifications", tasks);
@@ -61,7 +106,7 @@ function loadNotifications() {
     });
 
 
-    fetch("https://to-do-management-system-58ai.onrender.com/api/tasks/notifications/monthly")
+    apiFetch(API_URL + "/api/tasks/notifications/monthly")
     .then(response => response.json())
     .then(tasks => {
         displayNotifications("monthlyNotifications", tasks);
@@ -72,7 +117,7 @@ function loadNotifications() {
     });
 
 
-    fetch("https://to-do-management-system-58ai.onrender.com/api/tasks/notifications/overdue")
+    apiFetch(API_URL + "/api/tasks/notifications/overdue")
     .then(response => response.json())
     .then(tasks => {
         displayNotifications("overdueNotifications", tasks);
@@ -122,16 +167,16 @@ function updateNotificationCount() {
 
     Promise.all([
 
-        fetch("https://to-do-management-system-58ai.onrender.com/api/tasks/notifications/today")
+        apiFetch(API_URL + "/api/tasks/notifications/today")
             .then(response => response.json()),
 
-        fetch("https://to-do-management-system-58ai.onrender.com/api/tasks/notifications/weekly")
+        apiFetch(API_URL + "/api/tasks/notifications/weekly")
             .then(response => response.json()),
 
-        fetch("https://to-do-management-system-58ai.onrender.com/api/tasks/notifications/monthly")
+        apiFetch(API_URL + "/api/tasks/notifications/monthly")
             .then(response => response.json()),
 
-        fetch("https://to-do-management-system-58ai.onrender.com/api/tasks/notifications/overdue")
+        apiFetch(API_URL + "/api/tasks/notifications/overdue")
             .then(response => response.json())
 
     ])
@@ -158,7 +203,19 @@ function updateNotificationCount() {
 
 // Logout
 function logout() {
-    window.location.href = "login.html";
+
+    apiFetch(API_URL + "/api/auth/logout", {
+        method: "POST"
+    })
+    .then(response => response.text())
+    .then(data => {
+        window.location.href = "login.html";
+    })
+    .catch(error => {
+        console.log("Logout error:", error);
+        window.location.href = "login.html";
+    });
+
 }
 
 
@@ -182,9 +239,7 @@ function showTaskForm() {
 
 // Hide task form
 function hideTaskForm() {
-
     document.getElementById("taskForm").style.display = "none";
-
 }
 
 
@@ -204,7 +259,7 @@ function addTask() {
         return;
     }
 
-    let url = "https://to-do-management-system-58ai.onrender.com/api/tasks";
+    let url = API_URL + "/api/tasks";
     let method = "POST";
 
     if (editingTaskId !== null) {
@@ -212,7 +267,7 @@ function addTask() {
         method = "PUT";
     }
 
-    fetch(url, {
+    apiFetch(url, {
         method: method,
         headers: {
             "Content-Type": "application/json"
@@ -233,6 +288,10 @@ function addTask() {
         hideTaskForm();
         refreshAll();
 
+    })
+    .catch(error => {
+        alert("Unable to save task");
+        console.log(error);
     });
 
 }
@@ -253,7 +312,7 @@ function refreshAll() {
 // Display all tasks
 function loadTasks() {
 
-    fetch("https://to-do-management-system-58ai.onrender.com/api/tasks")
+    apiFetch(API_URL + "/api/tasks")
     .then(response => response.json())
     .then(tasks => {
 
@@ -296,7 +355,8 @@ function loadTasks() {
 
         });
 
-    });
+    })
+    .catch(error => console.log("Task loading error:", error));
 
 }
 
@@ -304,9 +364,14 @@ function loadTasks() {
 // Edit task
 function editTask(id) {
 
-    fetch("https://to-do-management-system-58ai.onrender.com/api/tasks/" + id)
+    apiFetch(API_URL + "/api/tasks/" + id)
     .then(response => response.json())
     .then(task => {
+
+        if (!task) {
+            alert("Task not found");
+            return;
+        }
 
         editingTaskId = id;
 
@@ -321,7 +386,8 @@ function editTask(id) {
 
         document.getElementById("taskForm").style.display = "block";
 
-    });
+    })
+    .catch(error => console.log("Edit task error:", error));
 
 }
 
@@ -333,17 +399,17 @@ function deleteTask(id) {
 
     if (choice) {
 
-        fetch("https://to-do-management-system-58ai.onrender.com/api/tasks/" + id, {
+        apiFetch(API_URL + "/api/tasks/" + id, {
             method: "DELETE"
         })
         .then(response => response.text())
         .then(data => {
 
             alert(data);
-
             refreshAll();
 
-        });
+        })
+        .catch(error => console.log("Delete error:", error));
 
     }
 
@@ -367,7 +433,7 @@ function loadCalendar() {
     document.getElementById("monthYear").innerText =
         monthNames[currentMonth] + " " + currentYear;
 
-    fetch("https://to-do-management-system-58ai.onrender.com/api/tasks/calendar/month/"
+    apiFetch(API_URL + "/api/tasks/calendar/month/"
         + currentYear + "/" + (currentMonth + 1))
 
     .then(response => response.json())
@@ -382,19 +448,16 @@ function loadCalendar() {
 
         let totalDays = new Date(currentYear, currentMonth + 1, 0).getDate();
 
-        // Adjust calendar to start from Monday
         if (firstDay === 0) {
             firstDay = 6;
         } else {
             firstDay = firstDay - 1;
         }
 
-        // Add empty spaces
         for (let i = 0; i < firstDay; i++) {
             calendar.innerHTML += "<div></div>";
         }
 
-        // Display dates
         for (let day = 1; day <= totalDays; day++) {
 
             let date = currentYear + "-";
@@ -437,7 +500,8 @@ function loadCalendar() {
 
         }
 
-    });
+    })
+    .catch(error => console.log("Calendar error:", error));
 
 }
 
@@ -475,7 +539,7 @@ function nextMonth() {
 // Show Tasks for Selected Date
 function showCalendarTasks(date) {
 
-    fetch("https://to-do-management-system-58ai.onrender.com/api/tasks/calendar/date/" + date)
+    apiFetch(API_URL + "/api/tasks/calendar/date/" + date)
     .then(response => response.json())
     .then(tasks => {
 
@@ -502,7 +566,8 @@ function showCalendarTasks(date) {
 
         document.getElementById("calendarTasks").innerHTML = result;
 
-    });
+    })
+    .catch(error => console.log("Calendar date error:", error));
 
 }
 
@@ -510,7 +575,7 @@ function showCalendarTasks(date) {
 // Weekly and Monthly Pie Charts
 function loadAnalysis() {
 
-    fetch("https://to-do-management-system-58ai.onrender.com/api/tasks")
+    apiFetch(API_URL + "/api/tasks")
     .then(response => response.json())
     .then(tasks => {
 
@@ -557,7 +622,6 @@ function loadAnalysis() {
         }
 
 
-        // Remove old charts before creating new ones
         if (weeklyChartInstance !== null) {
             weeklyChartInstance.destroy();
         }
@@ -606,14 +670,11 @@ function loadAnalysis() {
             }
         );
 
-    });
+    })
+    .catch(error => console.log("Analysis error:", error));
 
 }
 
 
-// Load data when page opens
-getDashboard();
-loadTasks();
-loadCalendar();
-loadNotifications();
-loadAnalysis();
+// Check session before loading application
+checkLogin();

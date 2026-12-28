@@ -5,8 +5,12 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.todo1.todo1.model.Task;
+import com.todo1.todo1.model.User;
 import com.todo1.todo1.repository.TaskRepository;
+import com.todo1.todo1.repository.UserRepository;
 import com.todo1.todo1.service.TaskService;
+
+import jakarta.servlet.http.HttpSession;
 
 import java.util.List;
 import java.util.Map;
@@ -16,76 +20,140 @@ import java.time.LocalDate;
 
 @RestController
 @RequestMapping("/api/tasks")
-@CrossOrigin(origins = "*")
+@CrossOrigin(
+    origins = "https://to-do-management-system-frontend-c3oiuikdw-geetha-6394.vercel.app",
+    allowCredentials = "true"
+)
 public class TaskController {
 
     @Autowired
     private TaskRepository taskRepository;
 
     @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
     private TaskService taskService;
 
     // Add a new task
     @PostMapping
-    public Task addTask(@RequestBody Task task) {
+    public Task addTask(@RequestBody Task task, HttpSession session) {
+
+        Long userId = (Long) session.getAttribute("userId");
+
+        if (userId == null) {
+            return null;
+        }
+
+        User user = userRepository.findById(userId).orElse(null);
+
+        if (user == null) {
+            return null;
+        }
+
+        task.setUser(user);
+
         return taskRepository.save(task);
     }
 
-    // Get all tasks
+    // Get all tasks of logged-in user
     @GetMapping
-    public List<Task> getAllTasks() {
-        return taskRepository.findAll();
+    public List<Task> getAllTasks(HttpSession session) {
+
+        Long userId = (Long) session.getAttribute("userId");
+
+        if (userId == null) {
+            return new ArrayList<>();
+        }
+
+        return taskRepository.findByUserId(userId);
     }
 
     // Get task by ID
     @GetMapping("/{id}")
-    public Task getTaskById(@PathVariable Long id) {
-        return taskRepository.findById(id).orElse(null);
+    public Task getTaskById(
+            @PathVariable Long id,
+            HttpSession session) {
+
+        Long userId = (Long) session.getAttribute("userId");
+
+        if (userId == null) {
+            return null;
+        }
+
+        return taskRepository.findByIdAndUserId(id, userId);
     }
 
     // Update a task
     @PutMapping("/{id}")
-    public Task updateTask(@PathVariable Long id,
-                           @RequestBody Task task) {
+    public Task updateTask(
+            @PathVariable Long id,
+            @RequestBody Task task,
+            HttpSession session) {
 
-        Task oldTask = taskRepository.findById(id).orElse(null);
+        Long userId = (Long) session.getAttribute("userId");
 
-        if (oldTask != null) {
-
-            if (!"Completed".equalsIgnoreCase(oldTask.getStatus())
-                    && "Completed".equalsIgnoreCase(task.getStatus())) {
-
-                return taskService.completeTask(id);
-            }
-
-            oldTask.setTitle(task.getTitle());
-            oldTask.setDescription(task.getDescription());
-            oldTask.setStatus(task.getStatus());
-            oldTask.setPriority(task.getPriority());
-            oldTask.setDueDate(task.getDueDate());
-
-            oldTask.setRecurrenceType(task.getRecurrenceType());
-            oldTask.setRecurrenceInterval(task.getRecurrenceInterval());
-            oldTask.setRecurrenceEndDate(task.getRecurrenceEndDate());
-
-            return taskRepository.save(oldTask);
+        if (userId == null) {
+            return null;
         }
 
-        return null;
+        Task oldTask = taskRepository.findByIdAndUserId(id, userId);
+
+        if (oldTask == null) {
+            return null;
+        }
+
+        if (!"Completed".equalsIgnoreCase(oldTask.getStatus())
+                && "Completed".equalsIgnoreCase(task.getStatus())) {
+
+            return taskService.completeTask(id, userId);
+        }
+
+        oldTask.setTitle(task.getTitle());
+        oldTask.setDescription(task.getDescription());
+        oldTask.setStatus(task.getStatus());
+        oldTask.setPriority(task.getPriority());
+        oldTask.setDueDate(task.getDueDate());
+
+        oldTask.setRecurrenceType(task.getRecurrenceType());
+        oldTask.setRecurrenceInterval(task.getRecurrenceInterval());
+        oldTask.setRecurrenceEndDate(task.getRecurrenceEndDate());
+
+        return taskRepository.save(oldTask);
     }
 
     // Delete a task
     @DeleteMapping("/{id}")
-    public String deleteTask(@PathVariable Long id) {
-        taskRepository.deleteById(id);
+    public String deleteTask(
+            @PathVariable Long id,
+            HttpSession session) {
+
+        Long userId = (Long) session.getAttribute("userId");
+
+        if (userId == null) {
+            return "Please login first";
+        }
+
+        Task task = taskRepository.findByIdAndUserId(id, userId);
+
+        if (task == null) {
+            return "Task not found";
+        }
+
+        taskRepository.delete(task);
+
         return "Task deleted successfully";
     }
 
     // Dashboard counts
     @GetMapping("/dashboard")
-    public Map<String, Long> getDashboard() {
+    public Map<String, Long> getDashboard(HttpSession session) {
 
-        List<Task> tasks = taskRepository.findAll();
+        Long userId = (Long) session.getAttribute("userId");
+
+        List<Task> tasks = userId == null
+                ? new ArrayList<>()
+                : taskRepository.findByUserId(userId);
 
         long total = tasks.size();
         long pending = 0;
@@ -127,9 +195,17 @@ public class TaskController {
 
     // Get tasks by status (Kanban)
     @GetMapping("/status/{status}")
-    public List<Task> getTasksByStatus(@PathVariable String status) {
+    public List<Task> getTasksByStatus(
+            @PathVariable String status,
+            HttpSession session) {
 
-        List<Task> tasks = taskRepository.findAll();
+        Long userId = (Long) session.getAttribute("userId");
+
+        if (userId == null) {
+            return new ArrayList<>();
+        }
+
+        List<Task> tasks = taskRepository.findByUserId(userId);
         List<Task> result = new ArrayList<>();
 
         for (Task task : tasks) {
@@ -143,9 +219,15 @@ public class TaskController {
 
     // Sort tasks by priority
     @GetMapping("/priority")
-    public List<Task> sortByPriority() {
+    public List<Task> sortByPriority(HttpSession session) {
 
-        List<Task> tasks = taskRepository.findAll();
+        Long userId = (Long) session.getAttribute("userId");
+
+        if (userId == null) {
+            return new ArrayList<>();
+        }
+
+        List<Task> tasks = taskRepository.findByUserId(userId);
 
         tasks.sort((a, b) -> {
             int p1 = getPriorityValue(a.getPriority());
@@ -173,9 +255,15 @@ public class TaskController {
 
     // Sort tasks by nearest deadline
     @GetMapping("/deadline")
-    public List<Task> sortByDeadline() {
+    public List<Task> sortByDeadline(HttpSession session) {
 
-        List<Task> tasks = taskRepository.findAll();
+        Long userId = (Long) session.getAttribute("userId");
+
+        if (userId == null) {
+            return new ArrayList<>();
+        }
+
+        List<Task> tasks = taskRepository.findByUserId(userId);
 
         tasks.sort((a, b) -> {
 
@@ -190,17 +278,33 @@ public class TaskController {
 
     // Calendar: Tasks by date
     @GetMapping("/calendar/date/{date}")
-    public List<Task> getTasksByDate(@PathVariable LocalDate date) {
-        return taskRepository.findByDueDate(date);
+    public List<Task> getTasksByDate(
+            @PathVariable LocalDate date,
+            HttpSession session) {
+
+        Long userId = (Long) session.getAttribute("userId");
+
+        if (userId == null) {
+            return new ArrayList<>();
+        }
+
+        return taskRepository.findByUserIdAndDueDate(userId, date);
     }
 
     // Calendar: Tasks by month
     @GetMapping("/calendar/month/{year}/{month}")
     public List<Task> getTasksByMonth(
             @PathVariable int year,
-            @PathVariable int month) {
+            @PathVariable int month,
+            HttpSession session) {
 
-        List<Task> tasks = taskRepository.findAll();
+        Long userId = (Long) session.getAttribute("userId");
+
+        if (userId == null) {
+            return new ArrayList<>();
+        }
+
+        List<Task> tasks = taskRepository.findByUserId(userId);
         List<Task> result = new ArrayList<>();
 
         for (Task task : tasks) {
@@ -218,9 +322,16 @@ public class TaskController {
 
     // Notification: Today's pending and in-progress tasks
     @GetMapping("/notifications/today")
-    public List<Task> getTodayNotifications() {
+    public List<Task> getTodayNotifications(HttpSession session) {
 
-        return taskRepository.findByDueDateAndStatusNotIgnoreCase(
+        Long userId = (Long) session.getAttribute("userId");
+
+        if (userId == null) {
+            return new ArrayList<>();
+        }
+
+        return taskRepository.findByUserIdAndDueDateAndStatusNotIgnoreCase(
+                userId,
                 LocalDate.now(),
                 "Completed"
         );
@@ -228,11 +339,18 @@ public class TaskController {
 
     // Notification: Upcoming weekly tasks
     @GetMapping("/notifications/weekly")
-    public List<Task> getWeeklyNotifications() {
+    public List<Task> getWeeklyNotifications(HttpSession session) {
+
+        Long userId = (Long) session.getAttribute("userId");
+
+        if (userId == null) {
+            return new ArrayList<>();
+        }
 
         LocalDate today = LocalDate.now();
 
-        return taskRepository.findByDueDateBetweenAndStatusNotIgnoreCase(
+        return taskRepository.findByUserIdAndDueDateBetweenAndStatusNotIgnoreCase(
+                userId,
                 today,
                 today.plusDays(6),
                 "Completed"
@@ -241,7 +359,13 @@ public class TaskController {
 
     // Notification: Upcoming monthly tasks
     @GetMapping("/notifications/monthly")
-    public List<Task> getMonthlyNotifications() {
+    public List<Task> getMonthlyNotifications(HttpSession session) {
+
+        Long userId = (Long) session.getAttribute("userId");
+
+        if (userId == null) {
+            return new ArrayList<>();
+        }
 
         LocalDate today = LocalDate.now();
 
@@ -249,7 +373,8 @@ public class TaskController {
                 today.lengthOfMonth()
         );
 
-        return taskRepository.findByDueDateBetweenAndStatusNotIgnoreCase(
+        return taskRepository.findByUserIdAndDueDateBetweenAndStatusNotIgnoreCase(
+                userId,
                 today,
                 endOfMonth,
                 "Completed"
@@ -258,9 +383,16 @@ public class TaskController {
 
     // Notification: Overdue tasks
     @GetMapping("/notifications/overdue")
-    public List<Task> getOverdueNotifications() {
+    public List<Task> getOverdueNotifications(HttpSession session) {
 
-        return taskRepository.findByDueDateBeforeAndStatusNotIgnoreCase(
+        Long userId = (Long) session.getAttribute("userId");
+
+        if (userId == null) {
+            return new ArrayList<>();
+        }
+
+        return taskRepository.findByUserIdAndDueDateBeforeAndStatusNotIgnoreCase(
+                userId,
                 LocalDate.now(),
                 "Completed"
         );

@@ -1,4 +1,6 @@
 
+const API_URL = "https://to-do-management-system-58ai.onrender.com";
+
 // Signup
 function signup(event) {
 
@@ -14,8 +16,9 @@ function signup(event) {
         password: password
     };
 
-    fetch("https://to-do-management-system-58ai.onrender.com/api/auth/signup", {
+    fetch(API_URL + "/api/auth/signup", {
         method: "POST",
+        credentials: "include",
         headers: {
             "Content-Type": "application/json"
         },
@@ -51,8 +54,9 @@ function login(event) {
         password: password
     };
 
-    fetch("https://to-do-management-system-58ai.onrender.com/api/auth/login", {
+    fetch(API_URL + "/api/auth/login", {
         method: "POST",
+        credentials: "include",
         headers: {
             "Content-Type": "application/json"
         },

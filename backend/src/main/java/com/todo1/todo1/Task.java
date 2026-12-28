@@ -3,6 +3,7 @@ package com.todo1.todo1.model;
 
 import jakarta.persistence.*;
 import java.time.LocalDate;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 @Entity
 @Table(name = "tasks")
@@ -23,6 +24,12 @@ public class Task {
     private Integer recurrenceInterval;
     private LocalDate nextDueDate;
     private LocalDate recurrenceEndDate;
+
+    // Task owner
+    @JsonIgnore
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private User user;
 
     public Task() {
     }
@@ -105,5 +112,13 @@ public class Task {
 
     public void setRecurrenceEndDate(LocalDate recurrenceEndDate) {
         this.recurrenceEndDate = recurrenceEndDate;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
     }
 }

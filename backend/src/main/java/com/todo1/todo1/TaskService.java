@@ -15,9 +15,9 @@ public class TaskService {
     @Autowired
     private TaskRepository taskRepository;
 
-    public Task completeTask(Long id) {
+    public Task completeTask(Long id, Long userId) {
 
-        Task task = taskRepository.findById(id).orElse(null);
+        Task task = taskRepository.findByIdAndUserId(id, userId);
 
         if (task == null) {
             return null;
@@ -73,6 +73,9 @@ public class TaskService {
         newTask.setRecurrenceInterval(task.getRecurrenceInterval());
         newTask.setRecurrenceEndDate(task.getRecurrenceEndDate());
         newTask.setNextDueDate(nextDate);
+
+        // Keep the same owner
+        newTask.setUser(task.getUser());
 
         taskRepository.save(newTask);
 
