@@ -1,0 +1,9 @@
+
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://to-do-management-system-58ai.onrender.com/api/:path*"
+    }
+  ]
+}

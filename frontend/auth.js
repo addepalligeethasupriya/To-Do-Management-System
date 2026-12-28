@@ -1,5 +1,5 @@
 
-const API_URL = "https://to-do-management-system-58ai.onrender.com";
+const API_URL = "";
 
 // Signup
 function signup(event) {
