@@ -23,16 +23,18 @@ function checkLogin() {
     .then(user => {
 
         if (!user || !user.id) {
-            window.location.href = "login.html";
+            window.location.replace("login.html");
             return;
         }
+
+        document.getElementById("mainApp").style.display = "flex";
 
         loadAppData();
 
     })
     .catch(error => {
         console.log("Login check failed:", error);
-        alert("Unable to connect to server. Please try again.");
+        window.location.replace("login.html");
     });
 
 }
@@ -209,11 +211,11 @@ function logout() {
     })
     .then(response => response.text())
     .then(data => {
-        window.location.href = "login.html";
+        window.location.replace("login.html");
     })
     .catch(error => {
         console.log("Logout error:", error);
-        window.location.href = "login.html";
+        window.location.replace("login.html");
     });
 
 }

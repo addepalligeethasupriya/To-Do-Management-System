@@ -7,7 +7,7 @@
 </head>
 <body>
 
-<div class="main">
+<div class="main" id="mainApp" style="display: none;">
 
     <!-- Sidebar -->
     <div class="sidebar">
@@ -30,7 +30,6 @@
             <h1>Dashboard</h1>
 
             <div class="notification-container">
-
                 <button class="notification-bell" onclick="toggleNotifications()">
                     🔔
                     <span id="notificationCount">0</span>
@@ -186,13 +185,9 @@
             <h2>Calendar View</h2>
 
             <div class="calendar-header">
-
                 <button onclick="previousMonth()">Previous</button>
-
                 <h3 id="monthYear"></h3>
-
                 <button onclick="nextMonth()">Next</button>
-
             </div>
 
             <div class="calendar-days">
